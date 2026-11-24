@@ -1,0 +1,33 @@
+name: Feature
+description: Something new Voyage should do.
+labels: ["triage", "type: feature"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the idea! The team reads every issue and decides which ones Cruise works on.
+  - type: textarea
+    id: what
+    attributes:
+      label: What should appear
+      description: Describe what a person sees and does in the app.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: What problem it solves on a trip.
+    validations:
+      required: true
+  - type: textarea
+    id: how-to-check
+    attributes:
+      label: How to check on the site
+      description: Steps that show the change works. They become the acceptance criteria and the QA scenario.
+      placeholder: |
+        1. Open the Expenses tab
+        2. …
+        3. See …
+    validations:
+      required: true

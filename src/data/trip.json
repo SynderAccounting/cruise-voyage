@@ -1,0 +1,193 @@
+{
+  "id": "western-med-2027",
+  "name": "Western Mediterranean",
+  "ship": "MS Halcyon",
+  "homeCurrency": "EUR",
+  "travellers": [
+    { "id": "anna", "name": "Anna" },
+    { "id": "ben", "name": "Ben" },
+    { "id": "chloe", "name": "Chloe" },
+    { "id": "dan", "name": "Dan" }
+  ],
+  "embarkation": {
+    "checkIn": "11:00",
+    "boarding": "13:00",
+    "allAboard": "16:30",
+    "terminal": "Terminal D"
+  },
+  "days": [
+    {
+      "date": "2027-06-12",
+      "port": { "name": "Barcelona", "country": "ES", "locode": "ESBCN" },
+      "arrive": null,
+      "depart": "17:00",
+      "tags": ["embark"],
+      "note": "Embarkation",
+      "legNm": 185
+    },
+    {
+      "date": "2027-06-13",
+      "port": null,
+      "tags": ["formal"],
+      "note": "Gala dinner · dress code formal"
+    },
+    {
+      "date": "2027-06-14",
+      "port": { "name": "Marseille", "country": "FR", "locode": "FRMRS" },
+      "arrive": "08:00",
+      "depart": "18:00",
+      "note": "Calanques boat tour 09:30",
+      "legNm": 200
+    },
+    {
+      "date": "2027-06-15",
+      "port": { "name": "Genoa", "country": "IT", "locode": "ITGOA" },
+      "arrive": "07:00",
+      "depart": "17:00",
+      "note": "Old town walk · aquarium",
+      "legNm": 215
+    },
+    {
+      "date": "2027-06-16",
+      "port": { "name": "Civitavecchia", "city": "Rome", "country": "IT", "locode": "ITCVV" },
+      "arrive": "07:00",
+      "depart": "19:00",
+      "note": "Colosseum tickets 11:15",
+      "legNm": 125
+    },
+    {
+      "date": "2027-06-17",
+      "port": { "name": "Naples", "country": "IT", "locode": "ITNAP" },
+      "arrive": "08:00",
+      "depart": "18:00",
+      "note": "Pompeii by taxi",
+      "legNm": 540
+    },
+    {
+      "date": "2027-06-18",
+      "port": null,
+      "note": "Spa day · pack bags tonight"
+    },
+    {
+      "date": "2027-06-19",
+      "port": { "name": "Barcelona", "country": "ES", "locode": "ESBCN" },
+      "arrive": "06:00",
+      "depart": null,
+      "tags": ["disembark"],
+      "note": "Disembark by 09:00"
+    }
+  ],
+  "packing": [
+    {
+      "category": "Documents",
+      "items": [
+        "Passports",
+        "Boarding passes (printed)",
+        "Travel insurance",
+        "Credit card + some euros"
+      ],
+      "packed": ["Passports", "Boarding passes (printed)", "Travel insurance"]
+    },
+    {
+      "category": "Clothes",
+      "items": [
+        "Swimsuits",
+        "Light jacket for sea days",
+        "Formal night outfit",
+        "Walking shoes",
+        "Sun hat",
+        "Sandals"
+      ],
+      "packed": ["Swimsuits", "Walking shoes", "Sandals"]
+    },
+    {
+      "category": "Health",
+      "items": ["Sunscreen SPF 50", "Seasickness tablets", "Prescription meds", "Plasters"],
+      "packed": ["Sunscreen SPF 50", "Prescription meds"]
+    },
+    {
+      "category": "Gadgets & cabin",
+      "items": [
+        "Phone chargers",
+        "Power bank",
+        "EU plug adapter",
+        "Waterproof phone pouch",
+        "Lanyard for key card",
+        "Refillable water bottle"
+      ],
+      "packed": ["Phone chargers", "EU plug adapter", "Refillable water bottle"]
+    }
+  ],
+  "expenses": [
+    {
+      "id": "e1",
+      "date": "2027-06-12",
+      "what": "Drinks at sail-away",
+      "note": "Pool deck bar",
+      "paidBy": "ben",
+      "split": ["anna", "ben", "chloe", "dan"],
+      "amount": 6400,
+      "currency": "EUR"
+    },
+    {
+      "id": "e2",
+      "date": "2027-06-13",
+      "what": "Ship Wi-Fi package",
+      "note": "3 devices, whole trip",
+      "paidBy": "dan",
+      "split": ["ben", "chloe", "dan"],
+      "amount": 10000,
+      "currency": "EUR"
+    },
+    {
+      "id": "e3",
+      "date": "2027-06-14",
+      "what": "Calanques boat tour",
+      "note": "Marseille",
+      "paidBy": "anna",
+      "split": ["anna", "ben", "chloe", "dan"],
+      "amount": 18000,
+      "currency": "EUR"
+    },
+    {
+      "id": "e4",
+      "date": "2027-06-15",
+      "what": "Seafood dinner",
+      "note": "Genoa, old port",
+      "paidBy": "ben",
+      "split": ["anna", "ben", "chloe", "dan"],
+      "amount": 13240,
+      "currency": "EUR"
+    },
+    {
+      "id": "e5",
+      "date": "2027-06-16",
+      "what": "Colosseum tickets",
+      "note": "Rome, guided",
+      "paidBy": "chloe",
+      "split": ["anna", "chloe", "dan"],
+      "amount": 9600,
+      "currency": "EUR"
+    },
+    {
+      "id": "e6",
+      "date": "2027-06-17",
+      "what": "Taxi to Pompeii",
+      "note": "Naples, return",
+      "paidBy": "dan",
+      "split": ["anna", "ben", "chloe", "dan"],
+      "amount": 4500,
+      "currency": "EUR"
+    },
+    {
+      "id": "e7",
+      "date": "2027-06-18",
+      "what": "Spa day",
+      "note": "Booked onboard",
+      "paidBy": "anna",
+      "split": ["anna", "chloe"],
+      "amount": 12000,
+      "currency": "USD"
+    }
+  ]
+}

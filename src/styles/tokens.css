@@ -1,0 +1,49 @@
+/* Design tokens. Components take every color, font and radius from here. */
+:root {
+  color-scheme: light;
+
+  /* surfaces and text */
+  --paper: #f4f7fa;
+  --card: #ffffff;
+  --ink: #0f2233;
+  --muted: #5b6b7a;
+  --line: #d5e0ea;
+  --foam: #e2ecf4;
+  --on-strong: #ffffff;
+
+  /* accents */
+  --sea: #1f5f8b;
+  --sea-light: #2f86bd;
+  --sea-faint: #8fb1cb;
+  --signal: #f2b300;
+  --signal-glow: rgb(242 179 0 / 25%);
+  --chip-bg: #fff4d1;
+  --chip-ink: #7a5a00;
+  --good: #1e8a5a;
+  --bad: #c2412d;
+  --box-border: #9fb2c3;
+
+  /* boarding pass: navy in every theme */
+  --pass-bg: #0f2233;
+  --pass-stub: #13293d;
+  --pass-ink: #ffffff;
+  --pass-muted: #9fb6c9;
+  --pass-soft: #cfdce7;
+  --pass-rule: rgb(255 255 255 / 28%);
+
+  /* travellers, in the order of trip.json */
+  --traveller-1: #1f5f8b;
+  --traveller-2: #2f8f7a;
+  --traveller-3: #b0571e;
+  --traveller-4: #6b4fa0;
+
+  /* type */
+  --font-display: "Bricolage Grotesque Variable", "Avenir Next", system-ui, sans-serif;
+  --font-body: "Inter Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  /* shape */
+  --radius-sm: 6px;
+  --radius: 12px;
+  --radius-lg: 14px;
+}

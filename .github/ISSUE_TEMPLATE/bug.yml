@@ -1,0 +1,37 @@
+name: Bug
+description: Something in Voyage does not work as it should.
+labels: ["triage", "type: bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report! The team reads every issue and decides which ones Cruise works on.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps
+      description: How to see the bug on https://synderaccounting.github.io/cruise-voyage/. These steps also check the fix.
+      placeholder: |
+        1. Open the Packing tab
+        2. …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and screen width
+      placeholder: Chrome 142, 390 px
+    validations:
+      required: true

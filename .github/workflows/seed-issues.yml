@@ -1,0 +1,58 @@
+# Creates the labels from demo/labels.yml and the starter issues from demo/issues.yml.
+# An issue is skipped when an open issue with the same title exists, so it is safe to run again.
+name: seed-issues
+
+on:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read the demo files
+        run: |
+          yq -o=json '.' demo/labels.yml > "$RUNNER_TEMP/labels.json"
+          yq -o=json '.' demo/issues.yml > "$RUNNER_TEMP/issues.json"
+      - name: Create or update labels
+        run: |
+          jq -c '.[]' "$RUNNER_TEMP/labels.json" | while read -r label; do
+            name=$(jq -r '.name' <<<"$label")
+            gh label create "$name" \
+              --color "$(jq -r '.color' <<<"$label")" \
+              --description "$(jq -r '.description' <<<"$label")" \
+              --force
+          done
+      - name: Create issues
+        run: |
+          open_titles=$(gh issue list --state open --limit 1000 --json title --jq '.[].title')
+          count=$(jq 'length' "$RUNNER_TEMP/issues.json")
+          created=0
+          for i in $(seq 0 $((count - 1))); do
+            title=$(jq -r ".[$i].title" "$RUNNER_TEMP/issues.json")
+            if grep -Fxq -- "$title" <<<"$open_titles"; then
+              echo "Skipped, already open: $title"
+              continue
+            fi
+            jq -r ".[$i].body" "$RUNNER_TEMP/issues.json" > "$RUNNER_TEMP/body.md"
+            gh issue create \
+              --title "$title" \
+              --label "$(jq -r ".[$i].labels | join(\",\")" "$RUNNER_TEMP/issues.json")" \
+              --body-file "$RUNNER_TEMP/body.md"
+            created=$((created + 1))
+            sleep 2 # stay under the content creation rate limit
+          done
+          echo "Created $created of $count issues." >> "$GITHUB_STEP_SUMMARY"

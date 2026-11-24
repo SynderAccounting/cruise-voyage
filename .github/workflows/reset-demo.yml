@@ -1,0 +1,92 @@
+# Returns the demo to the starter version:
+#   1. opens the PR "Reset demo to baseline" that restores every file from the `baseline` tag
+#      (workflows excepted: they stay as they are on main);
+#   2. closes open PRs and issues with the comment "Closed by demo reset";
+#   3. runs seed-issues.yml.
+# History is kept and nothing is force-pushed. A person reviews and merges the reset PR.
+name: reset-demo
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type RESET to close all open PRs and issues and return the demo to the baseline tag
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reset-demo
+  cancel-in-progress: false
+
+jobs:
+  reset:
+    if: inputs.confirm == 'RESET'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      actions: write # starts ci on the reset branch
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BRANCH: demo-reset/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          fetch-tags: true
+      - name: Restore files from the baseline tag
+        id: restore
+        run: |
+          if ! git rev-parse --verify --quiet "refs/tags/baseline^{commit}" >/dev/null; then
+            echo "::error::Tag 'baseline' not found. Tag the starter version first: git tag baseline <sha> && git push origin baseline"
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          # GITHUB_TOKEN cannot change workflow files, and the pipeline is not part of the demo state.
+          git rm -r -q -- . ':(exclude).github/workflows'
+          git checkout baseline -- . ':(exclude).github/workflows'
+          if git diff --cached --quiet; then
+            echo "main already matches baseline."
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git commit -q -m "Reset demo to baseline"
+          git push -q origin "$BRANCH"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          if ! git diff --quiet baseline HEAD -- .github/workflows; then
+            echo "::warning::.github/workflows differs from baseline and was left as it is on main."
+          fi
+      - name: Open the reset PR
+        if: steps.restore.outputs.changed == 'true'
+        run: |
+          url=$(gh pr create --base main --head "$BRANCH" \
+            --title "Reset demo to baseline" \
+            --body "Restores every file except \`.github/workflows\` to the \`baseline\` tag. Opened by the reset-demo workflow, run ${{ github.run_id }}. A person reviews and merges it.")
+          echo "Reset PR: $url" >> "$GITHUB_STEP_SUMMARY"
+          gh workflow run ci.yml --ref "$BRANCH"
+      - name: Close open PRs and issues
+        run: |
+          gh pr list --state open --limit 500 --json number,headRefName \
+            --jq ".[] | select(.headRefName != \"$BRANCH\") | .number" |
+          while read -r number; do
+            gh pr close "$number" --comment "Closed by demo reset"
+          done
+          gh issue list --state open --limit 1000 --json number --jq '.[].number' |
+          while read -r number; do
+            gh issue close "$number" --reason "not planned" --comment "Closed by demo reset"
+          done
+
+  seed:
+    needs: reset
+    permissions:
+      contents: read
+      issues: write
+    uses: ./.github/workflows/seed-issues.yml

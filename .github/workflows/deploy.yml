@@ -1,0 +1,45 @@
+# Publishes main to the root of the gh-pages branch. PR previews in pr-preview/ stay untouched.
+# GitHub Pages serves gh-pages / root: https://synderaccounting.github.io/cruise-voyage/
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Shared with preview.yml: only one workflow pushes to gh-pages at a time.
+concurrency:
+  group: gh-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Build
+        run: npm run build -- --base=/cruise-voyage/
+      - name: Serve files as they are, without Jekyll
+        run: touch dist/.nojekyll
+      - uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4.9.0
+        with:
+          branch: gh-pages
+          folder: dist
+          clean: true
+          clean-exclude: pr-preview/
+          # Rebase onto the branch instead of force-pushing, so previews published meanwhile survive.
+          force: false
+          commit-message: Deploy main ${{ github.sha }}

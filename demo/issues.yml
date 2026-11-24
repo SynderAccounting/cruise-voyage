@@ -1,0 +1,255 @@
+# Starter issues for Cruise. seed-issues.yml creates them with the labels below.
+# Source: the Voyage demo design, section 8. Issue texts are in English: the repository is public.
+# `wave`: issues of one wave do not touch the same files and can run in parallel.
+- n: 1
+  title: "Fix: equal split loses a cent"
+  labels: ["backlog", "type: bug", "size: S"]
+  wave: 1
+  body: |
+    **What happens**
+    "Ship Wi-Fi package" (€100.00, split between Ben, Chloe and Dan) gives each person €33.33. The three shares add up to €99.99, so the balances on the Expenses tab add up to +€0.01 instead of €0.00.
+
+    **Expected**
+    The shares of one expense always add up to the expense amount exactly. Leftover cents go one each to the people listed first in the split, so the result is the same every time.
+
+    **Acceptance criteria**
+    - [ ] €100.00 / 3 gives 33.34, 33.33, 33.33
+    - [ ] €0.01 / 2 gives 0.01, 0.00
+    - [ ] The balances of the sample trip add up to exactly €0.00
+    - [ ] Unit tests in `src/lib/split.test.ts` cover the cases above
+
+    **How to check**
+    Open Expenses on the preview: the four balances add up to €0.00.
+- n: 2
+  title: 'Fix: countdown says "1 days"'
+  labels: ["backlog", "type: bug", "size: S"]
+  wave: 1
+  body: |
+    **What happens**
+    The day before departure the header says "Departs in 1 days". On departure day it says "Departs in 0 days".
+
+    **Expected**
+    - 2 days or more: "Departs in N days"
+    - 1 day: "Departs tomorrow"
+    - 0 days: "Departs today"
+    - During the trip: "Day 3 of 8"
+    - After the trip: "Welcome home"
+
+    The big number on the boarding pass follows the same rules.
+
+    **Acceptance criteria**
+    - [ ] Unit tests with a fixed "today" for each case above
+    - [ ] Works with the `?today=YYYY-MM-DD` override
+
+    **How to check**
+    Open the preview with `?today=2027-06-11`, `?today=2027-06-12`, `?today=2027-06-14` and `?today=2027-06-25`.
+- n: 3
+  title: "Fix: packing ticks are lost after a reload"
+  labels: ["backlog", "type: bug", "size: S"]
+  wave: 1
+  body: |
+    **What happens**
+    Tick "Power bank" on the Packing tab and reload the page: the tick is gone. Expenses survive a reload, packing does not.
+
+    **Expected**
+    Ticks are saved the same way expenses are, through `src/lib/storage.ts`. "Reset list" clears all ticks, and that also survives a reload.
+
+    **Acceptance criteria**
+    - [ ] Tick, reload, still ticked
+    - [ ] Reset list, reload, nothing ticked
+    - [ ] Old saved data without packing state still loads
+    - [ ] Tests for the storage round trip
+
+    **How to check**
+    On the preview: tick three items, reload, then press Reset list and reload again.
+- n: 4
+  title: "Fix: itinerary dates show one day early in the Americas"
+  labels: ["backlog", "type: bug", "size: S"]
+  wave: 1
+  body: |
+    **What happens**
+    With the computer's time zone set to America/New_York, Day 1 shows "Fri 11 Jun" instead of "Sat 12 Jun". `trip.json` stores "2027-06-12", and `new Date("2027-06-12")` reads it as midnight UTC.
+
+    **Expected**
+    Calendar dates show exactly as written in `trip.json`, in every time zone.
+
+    **Acceptance criteria**
+    - [ ] Date-only strings are parsed and formatted without converting through UTC
+    - [ ] Tests run the dates suite under `TZ=America/Los_Angeles` and `TZ=Asia/Tokyo`
+    - [ ] No date library added for this
+
+    **How to check**
+    Chrome DevTools → Sensors → Location → set a time zone in the Americas, reload: Day 1 is still Sat 12 Jun.
+- n: 5
+  title: "Dark theme that follows the system"
+  labels: ["backlog", "type: ui", "size: M"]
+  wave: 1
+  body: |
+    **What we want**
+    A dark theme. By default the app follows the system setting. A control in the header switches between Light, Dark and System, and the choice is remembered.
+
+    **Acceptance criteria**
+    - [ ] Every color comes from a token in `src/styles/tokens.css`
+    - [ ] Text contrast is at least 4.5:1 in both themes
+    - [ ] The boarding pass stays navy in both themes
+    - [ ] No flash of the wrong theme when the page loads
+    - [ ] The choice survives a reload
+
+    **How to check**
+    On the preview: switch the OS to dark mode, then use the header control, then reload.
+- n: 6
+  title: "Smoke test: open every tab in a real browser"
+  labels: ["backlog", "type: chore", "size: S"]
+  wave: 1
+  body: |
+    **What we want**
+    A Playwright smoke test against the production build: open the app, visit Itinerary, Packing and Expenses, check that each shows its heading and that the console has no errors.
+
+    **Acceptance criteria**
+    - [ ] `npm run e2e` builds, serves and runs the test locally
+    - [ ] Chromium only, runs in under 60 seconds
+    - [ ] README explains how to run it
+
+    **How to check**
+    Run `npm run e2e` on the branch.
+- n: 7
+  title: "Edit and delete an expense"
+  labels: ["backlog", "type: feature", "size: M"]
+  wave: 2
+  body: |
+    **What we want**
+    Today an expense can only be added. Clicking a row opens the same form filled in, with Save and Delete.
+
+    **Acceptance criteria**
+    - [ ] Amount, currency, payer, split, date and description can be changed
+    - [ ] Balances update right after Save
+    - [ ] Delete asks for confirmation inside the form (no browser dialogs)
+    - [ ] Changes survive a reload
+    - [ ] The form works with the keyboard alone
+
+    **How to check**
+    On the preview: change "Taxi to Pompeii" to €60.00, check the balances, then delete it.
+- n: 8
+  title: "Settle up: who pays whom"
+  labels: ["backlog", "type: feature", "size: M"]
+  wave: 2
+  body: |
+    **What we want**
+    Under Balances, a short list of payments that settles the trip, for example "Chloe pays Anna €97.85".
+
+    **Acceptance criteria**
+    - [ ] Uses the fewest payments a simple greedy match gives: largest debt pays the largest credit first
+    - [ ] At most one payment fewer than the number of travellers
+    - [ ] Amounts in the trip's home currency
+    - [ ] When everyone is even, shows "All square"
+    - [ ] Unit tests in `src/lib/settle.test.ts`
+
+    **How to check**
+    On the preview, the sample trip shows: Chloe pays Anna €97.85, Chloe pays Ben €32.03, Dan pays Ben €25.68. (These numbers assume issue 1 is fixed.)
+- n: 9
+  title: "Show totals in the currency you choose"
+  labels: ["backlog", "type: feature", "size: M"]
+  wave: 2
+  body: |
+    **What we want**
+    Totals and balances are always shown in EUR. Add a currency picker (EUR, USD, GBP) next to the trip total. Each expense keeps its own currency; only totals and balances change.
+
+    **Acceptance criteria**
+    - [ ] Conversion uses `rates.json` and works in cents; rounding happens once, when a value is shown
+    - [ ] The choice survives a reload
+    - [ ] Tests: EUR → USD → EUR stays within one cent
+
+    **How to check**
+    On the preview: pick USD, compare the trip total with the EUR total and the rates card.
+- n: 10
+  title: "Expenses fit a phone screen"
+  labels: ["backlog", "type: ui", "size: S"]
+  wave: 2
+  body: |
+    **What happens**
+    At 390 px the expenses table is wider than the screen: the Amount column and the "Add expense" button are cut off and the page scrolls sideways.
+
+    **Expected**
+    Below 600 px each expense is a card: description and date on the first line, payer and amount on the second, split avatars on the right. The desktop layout does not change.
+
+    **Acceptance criteria**
+    - [ ] No horizontal scroll at 360, 390 and 414 px
+    - [ ] "Add expense" is fully visible
+    - [ ] Desktop layout unchanged at 1280 px
+
+    **How to check**
+    Open the preview's Expenses tab in DevTools device mode at 390 px.
+- n: 11
+  title: "Add your own packing items"
+  labels: ["backlog", "type: feature", "size: S"]
+  wave: 3
+  body: |
+    **What we want**
+    The packing list only has the items from `trip.json`. Add an input under each category to add an item, and a small remove button on items you added.
+
+    **Acceptance criteria**
+    - [ ] Enter adds the item to that category
+    - [ ] An empty name or a name already in the category is refused, with a message under the input
+    - [ ] Added items and their ticks survive a reload
+    - [ ] Items from `trip.json` cannot be removed
+
+    **How to check**
+    On the preview: add "Binoculars" to Gadgets & cabin, tick it, reload, remove it.
+- n: 12
+  title: "Download the itinerary as a calendar file"
+  labels: ["backlog", "type: feature", "size: M"]
+  wave: 3
+  body: |
+    **What we want**
+    An "Add to calendar" button on Itinerary that downloads `western-mediterranean.ics`: one event per port day from arrival to departure in the port's local time, and an all-day event for each sea day.
+
+    **Acceptance criteria**
+    - [ ] Valid iCalendar (RFC 5545): CRLF line ends, lines folded at 75 octets, a UID and DTSTAMP per event
+    - [ ] Port events carry the port's time zone (add a `tz` field per port in `trip.json`)
+    - [ ] Imports into Google Calendar and Apple Calendar with the right times
+    - [ ] A unit test checks the generated file for the sample trip
+
+    **How to check**
+    On the preview: download the file and import it into a calendar. Marseille shows 08:00–18:00 Paris time.
+- n: 13
+  title: "Packing list works with a keyboard and a screen reader"
+  labels: ["backlog", "type: a11y", "size: S"]
+  wave: 3
+  body: |
+    **What happens**
+    The packing checkboxes are styled `span` elements. Tab skips them, Space does nothing, and screen readers announce only the text.
+
+    **Expected**
+    Real checkbox inputs with labels, a visible focus ring, Space toggles an item, and the "11 of 20 packed" progress is announced after a change.
+
+    **Acceptance criteria**
+    - [ ] Every item is reachable with Tab and toggles with Space
+    - [ ] Focus is visible in both themes
+    - [ ] Progress is announced politely (`aria-live`)
+    - [ ] No accessibility violations on the Packing tab in an automated check
+
+    **How to check**
+    On the preview: put the mouse away and pack three items with the keyboard; try VoiceOver or NVDA.
+- n: 14
+  title: "Make the itinerary nicer"
+  labels: ["backlog", "type: ui"]
+  wave: 3
+  body: |
+    The itinerary looks a bit plain. Can we make it nicer?
+- n: 15
+  title: "Share the trip with a link"
+  labels: ["backlog", "type: feature", "size: M"]
+  wave: 3
+  body: |
+    **What we want**
+    A "Share" button that copies a link. Whoever opens the link sees the same trip, with a bar on top: "You are viewing a shared trip. Save a copy / Close". The trip is packed into the link itself; there is no server.
+
+    **Acceptance criteria**
+    - [ ] The trip state is compressed with the browser's `CompressionStream` and written to the link as base64url
+    - [ ] The link for the sample trip is under 2,000 characters
+    - [ ] Opening a shared link never overwrites the visitor's own trip until they press "Save a copy"
+    - [ ] A broken link shows a message and leaves the visitor's own trip untouched
+    - [ ] Unit test: encode then decode returns the same trip
+
+    **How to check**
+    On the preview: press Share, open the link in a private window, press Save a copy.

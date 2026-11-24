@@ -1,0 +1,48 @@
+# Every open PR gets its own copy of the site:
+#   https://synderaccounting.github.io/cruise-voyage/pr-preview/pr-<number>/
+# A bot comment in the PR links to it. Closing the PR removes the preview.
+name: preview
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+
+permissions:
+  contents: read
+
+# Shared with deploy.yml: only one workflow pushes to gh-pages at a time.
+concurrency:
+  group: gh-pages
+  cancel-in-progress: false
+
+jobs:
+  preview:
+    # PRs from forks get a read-only token and cannot publish a preview.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: github.event.action != 'closed'
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - if: github.event.action != 'closed'
+        run: npm ci
+      - name: Build
+        if: github.event.action != 'closed'
+        run: npm run build -- --base=/cruise-voyage/pr-preview/pr-${{ github.event.number }}/
+      - uses: rossjrw/pr-preview-action@873417d2df72380da1f3978378fb58560bcde976 # v1.8.2
+        with:
+          source-dir: dist
+          preview-branch: gh-pages
+          umbrella-dir: pr-preview
+          pages-base-url: synderaccounting.github.io/cruise-voyage
+          action: ${{ github.event.action == 'closed' && 'remove' || 'deploy' }}
+          qr-code: false

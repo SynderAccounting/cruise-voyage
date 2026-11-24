@@ -1,0 +1,31 @@
+# Labels of the demo repository. seed-issues.yml creates or updates them.
+- name: cruise
+  color: "1f5f8b"
+  description: Cruise takes this issue into work. Set by the team only.
+- name: triage
+  color: "f2b300"
+  description: New issue from a form, waiting for the team to decide.
+- name: backlog
+  color: "c5d3e0"
+  description: Prepared in advance, not handed to Cruise yet.
+- name: "type: bug"
+  color: "c2412d"
+  description: Something does not work as it should.
+- name: "type: feature"
+  color: "2f86bd"
+  description: Something new the app should do.
+- name: "type: ui"
+  color: "1e8a5a"
+  description: How the app looks and is laid out.
+- name: "type: a11y"
+  color: "6b4fa0"
+  description: Works with a keyboard, a screen reader and good contrast.
+- name: "type: chore"
+  color: "b98600"
+  description: Tests, tooling and upkeep.
+- name: "size: S"
+  color: "e2ecf4"
+  description: Up to an hour of agent work.
+- name: "size: M"
+  color: "8fb1cb"
+  description: Up to half a day of agent work.
