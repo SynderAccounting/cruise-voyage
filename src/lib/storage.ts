@@ -1,4 +1,5 @@
 import type { Expense } from "../types";
+import { isThemePreference, type ThemePreference } from "./theme";
 
 /**
  * Everything the app saves lives under one versioned key. The site and every PR preview share
@@ -9,6 +10,7 @@ export const STORAGE_KEY = "voyage:v1";
 
 export interface SavedState {
   expenses?: Expense[];
+  theme?: ThemePreference;
 }
 
 type KeyValueStore = Pick<Storage, "getItem" | "setItem">;
@@ -32,6 +34,7 @@ export function loadState(storage: KeyValueStore | undefined = browserStorage())
     return {
       ...state,
       expenses: Array.isArray(state.expenses) ? (state.expenses as Expense[]) : undefined,
+      theme: isThemePreference(state.theme) ? state.theme : undefined,
     };
   } catch {
     return {};

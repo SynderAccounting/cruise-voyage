@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { App } from "./App";
 
 function goTo(address: string) {
@@ -16,6 +16,7 @@ function navigate(hash: string) {
 
 beforeEach(() => {
   localStorage.clear();
+  delete document.documentElement.dataset.theme;
   goTo("/?today=2026-11-24");
 });
 afterEach(cleanup);
@@ -53,5 +54,21 @@ describe("App", () => {
     goTo("/#nowhere");
     render(<App />);
     expect(screen.getByRole("heading", { level: 2, name: "Itinerary" })).toBeDefined();
+  });
+
+  // AC5: a control in the header switches the theme and the choice survives a reload
+  it("switches the theme from the header and remembers it", () => {
+    const first = render(<App />);
+    expect(screen.getByRole("radiogroup", { name: "Theme" })).toBeDefined();
+    expect((screen.getByRole("radio", { name: "System" }) as HTMLInputElement).checked).toBe(true);
+
+    fireEvent.click(screen.getByRole("radio", { name: "Dark" }));
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(JSON.parse(localStorage.getItem("voyage:v1") ?? "{}").theme).toBe("dark");
+    first.unmount();
+
+    render(<App />);
+    expect((screen.getByRole("radio", { name: "Dark" }) as HTMLInputElement).checked).toBe(true);
+    expect(document.documentElement.dataset.theme).toBe("dark");
   });
 });

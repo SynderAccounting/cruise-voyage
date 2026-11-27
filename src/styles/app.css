@@ -108,6 +108,36 @@ select {
   margin-left: -6px;
 }
 
+/* theme switch: Light / Dark / System */
+.theme-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+}
+.theme-switch label {
+  position: relative;
+  display: flex;
+}
+.theme-switch span {
+  padding: 4px 10px;
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.theme-switch input:checked + span {
+  background: var(--foam);
+  color: var(--sea);
+}
+.theme-switch input:focus-visible + span {
+  outline: 2px solid var(--sea);
+  outline-offset: 2px;
+}
+
 /* boarding pass */
 .pass {
   margin-top: 24px;
@@ -118,6 +148,7 @@ select {
   border-radius: var(--radius-lg);
   overflow: hidden;
   position: relative;
+  box-shadow: 0 0 0 1px var(--pass-edge);
 }
 .pass-main {
   padding: 26px 30px;
@@ -258,8 +289,8 @@ select {
   border-color: var(--ink);
 }
 .tab[aria-current="page"] .n {
-  background: var(--ink);
-  color: var(--on-strong);
+  background: var(--primary-bg);
+  color: var(--on-primary);
 }
 
 /* screen layout */
@@ -325,9 +356,9 @@ select {
   border-color: var(--sea);
 }
 .btn.primary {
-  background: var(--ink);
-  color: var(--on-strong);
-  border-color: var(--ink);
+  background: var(--primary-bg);
+  color: var(--on-primary);
+  border-color: var(--primary-bg);
 }
 .dot-avatar {
   width: 20px;
@@ -348,9 +379,14 @@ select {
     height: 54px;
     gap: 10px;
   }
+  .brand-name,
   .trip-name,
   .avatars {
     display: none;
+  }
+  .theme-switch span {
+    padding: 3px 7px;
+    font-size: 12px;
   }
   .pill {
     padding: 5px 10px;
