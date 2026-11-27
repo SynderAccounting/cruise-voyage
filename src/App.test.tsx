@@ -36,6 +36,7 @@ describe("App", () => {
       "page",
     );
     expect(screen.getAllByText("At sea")).toHaveLength(2);
+    expect(screen.getByRole("button", { name: "Add to calendar" })).toBeDefined();
   });
 
   it("switches tabs with the address hash", () => {

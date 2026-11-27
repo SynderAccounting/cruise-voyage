@@ -78,3 +78,31 @@ export function resolveToday(search: string, now: Date = new Date()): IsoDate {
   if (override && isIsoDate(override)) return override;
   return toIsoDate(now);
 }
+
+/** "2027-06-30", 1 → "2027-07-01". Works on the calendar date only, in any time zone. */
+export function addDays(iso: IsoDate, days: number): IsoDate {
+  const [y = 0, m = 1, d = 1] = iso.split("-").map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d + days));
+  const month = String(date.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(date.getUTCDate()).padStart(2, "0");
+  return `${date.getUTCFullYear()}-${month}-${day}`;
+}
+
+/** "2027-06-14" → "20270614", an iCalendar DATE. */
+export function toIcsDate(iso: IsoDate): string {
+  return iso.replaceAll("-", "");
+}
+
+/** "08:00" → "080000", an iCalendar local TIME. */
+export function toIcsTime(time: LocalTime): string {
+  const [h = 0, m = 0] = time.split(":").map(Number);
+  return `${String(h).padStart(2, "0")}${String(m).padStart(2, "0")}00`;
+}
+
+/** A moment as an iCalendar UTC DATE-TIME, e.g. "20261127T090503Z". */
+export function toIcsTimestamp(date: Date): string {
+  return date
+    .toISOString()
+    .replace(/[-:]/g, "")
+    .replace(/\.\d{3}/, "");
+}

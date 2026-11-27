@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  addDays,
   daysBetween,
   formatDay,
   formatRange,
@@ -7,6 +8,9 @@ import {
   hoursBetween,
   isIsoDate,
   resolveToday,
+  toIcsDate,
+  toIcsTime,
+  toIcsTimestamp,
   toIsoDate,
 } from "./dates";
 
@@ -58,5 +62,29 @@ describe("today", () => {
     expect(isIsoDate("2027-06-12")).toBe(true);
     expect(isIsoDate("2027-6-12")).toBe(false);
     expect(isIsoDate("2027-06-12T00:00")).toBe(false);
+  });
+});
+
+describe("addDays", () => {
+  it("moves a calendar date by whole days", () => {
+    expect(addDays("2027-06-13", 1)).toBe("2027-06-14");
+    expect(addDays("2027-06-30", 1)).toBe("2027-07-01");
+    expect(addDays("2027-12-31", 1)).toBe("2028-01-01");
+    expect(addDays("2027-03-01", -1)).toBe("2027-02-28");
+  });
+});
+
+describe("iCalendar values", () => {
+  it("writes a calendar date", () => {
+    expect(toIcsDate("2027-06-14")).toBe("20270614");
+  });
+
+  it("writes a local time", () => {
+    expect(toIcsTime("08:00")).toBe("080000");
+    expect(toIcsTime("8:05")).toBe("080500");
+  });
+
+  it("writes a UTC time stamp", () => {
+    expect(toIcsTimestamp(new Date("2026-11-27T09:05:03Z"))).toBe("20261127T090503Z");
   });
 });

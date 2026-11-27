@@ -31,9 +31,17 @@ describe("longestLeg", () => {
 
 describe("portLabel", () => {
   it("adds the city a port serves", () => {
-    expect(portLabel({ name: "Civitavecchia", city: "Rome", country: "IT", locode: "ITCVV" })).toBe(
-      "Civitavecchia (Rome)",
+    expect(
+      portLabel({
+        name: "Civitavecchia",
+        city: "Rome",
+        country: "IT",
+        locode: "ITCVV",
+        tz: "Europe/Rome",
+      }),
+    ).toBe("Civitavecchia (Rome)");
+    expect(portLabel({ name: "Genoa", country: "IT", locode: "ITGOA", tz: "Europe/Rome" })).toBe(
+      "Genoa",
     );
-    expect(portLabel({ name: "Genoa", country: "IT", locode: "ITGOA" })).toBe("Genoa");
   });
 });

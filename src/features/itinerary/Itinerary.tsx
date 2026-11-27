@@ -1,5 +1,6 @@
 import type { Day, Trip } from "../../types";
 import { formatDay } from "../../lib/dates";
+import { buildIcs, calendarFileName } from "./calendar";
 import { isSeaDay, longestLeg, portLabel, portShortName } from "./route";
 import "./itinerary.css";
 
@@ -22,6 +23,9 @@ export function Itinerary({ trip }: ItineraryProps) {
         ))}
       </ol>
       <aside className="side">
+        <button type="button" className="btn" onClick={() => downloadCalendar(trip)}>
+          Add to calendar
+        </button>
         {first ? (
           <section className="card">
             <h3>Next up</h3>
@@ -132,4 +136,14 @@ function countryName(code: string): string {
   } catch {
     return code;
   }
+}
+
+function downloadCalendar(trip: Trip) {
+  const blob = new Blob([buildIcs(trip, new Date())], { type: "text/calendar;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = calendarFileName(trip);
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
 }
