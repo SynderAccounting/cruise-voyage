@@ -1,4 +1,6 @@
 import type { Traveller } from "../types";
+import type { ThemePreference } from "../lib/theme";
+import { ThemeSwitch } from "./ThemeSwitch";
 import { TravellerAvatar } from "./TravellerAvatar";
 
 interface HeaderProps {
@@ -6,15 +8,23 @@ interface HeaderProps {
   travellers: Traveller[];
   /** e.g. "Departs in 200 days" */
   countdownLabel: string;
+  theme: ThemePreference;
+  onThemeChange: (next: ThemePreference) => void;
 }
 
-export function Header({ tripName, travellers, countdownLabel }: HeaderProps) {
+export function Header({
+  tripName,
+  travellers,
+  countdownLabel,
+  theme,
+  onThemeChange,
+}: HeaderProps) {
   return (
     <header className="bar">
       <div className="wrap">
         <div className="brand">
           <Logo />
-          Voyage
+          <span className="brand-name">Voyage</span>
         </div>
         <div className="trip-name">{tripName}</div>
         <div className="spacer" />
@@ -22,6 +32,7 @@ export function Header({ tripName, travellers, countdownLabel }: HeaderProps) {
           <span className="dot" aria-hidden="true" />
           <span>{countdownLabel}</span>
         </div>
+        <ThemeSwitch value={theme} onChange={onThemeChange} />
         <ul className="avatars" aria-label="Travellers">
           {travellers.map((t, i) => (
             <li key={t.id}>

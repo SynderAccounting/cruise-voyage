@@ -11,6 +11,7 @@ import { Packing } from "./features/packing/Packing";
 import { usePacking } from "./features/packing/usePacking";
 import { Expenses } from "./features/expenses/Expenses";
 import { useExpenses } from "./features/expenses/useExpenses";
+import { useTheme } from "./features/theme/useTheme";
 
 function subscribeToHash(onChange: () => void) {
   window.addEventListener("hashchange", onChange);
@@ -29,6 +30,7 @@ export function App() {
   const left = countdown(today, trip.days);
   const packing = usePacking(trip.packing);
   const expenses = useExpenses(trip.expenses);
+  const theme = useTheme();
 
   const badges: Record<TabId, string> = {
     itinerary: `${trip.days.length} days`,
@@ -38,7 +40,13 @@ export function App() {
 
   return (
     <>
-      <Header tripName={trip.name} travellers={trip.travellers} countdownLabel={left.label} />
+      <Header
+        tripName={trip.name}
+        travellers={trip.travellers}
+        countdownLabel={left.label}
+        theme={theme.theme}
+        onThemeChange={theme.setTheme}
+      />
       <main className="wrap">
         <BoardingPass trip={trip} countdown={left} />
         <Tabs current={tab} badges={badges} />

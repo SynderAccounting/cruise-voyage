@@ -52,3 +52,36 @@ describe("storage", () => {
     expect(() => saveState({ expenses: [] }, undefined)).not.toThrow();
   });
 });
+
+// AC5: the theme choice survives a reload
+describe("storage: theme", () => {
+  it("saves and loads the theme", () => {
+    const storage = memoryStorage();
+    saveState({ theme: "dark" }, storage);
+    expect(loadState(storage).theme).toBe("dark");
+  });
+
+  it("keeps expenses and theme when they are saved separately", () => {
+    const storage = memoryStorage();
+    saveState({ expenses: [taxi] }, storage);
+    saveState({ theme: "light" }, storage);
+    saveState({ expenses: [taxi, taxi] }, storage);
+    const state = loadState(storage);
+    expect(state.theme).toBe("light");
+    expect(state.expenses).toEqual([taxi, taxi]);
+  });
+
+  it("ignores an unknown theme", () => {
+    for (const theme of ["blue", 1]) {
+      const storage = memoryStorage({ [STORAGE_KEY]: JSON.stringify({ theme }) });
+      expect(loadState(storage).theme).toBeUndefined();
+    }
+  });
+
+  it("loads old saved data without a theme", () => {
+    const storage = memoryStorage({ [STORAGE_KEY]: JSON.stringify({ expenses: [taxi] }) });
+    const state = loadState(storage);
+    expect(state.theme).toBeUndefined();
+    expect(state.expenses).toEqual([taxi]);
+  });
+});
