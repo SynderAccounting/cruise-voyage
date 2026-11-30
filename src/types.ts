@@ -19,6 +19,8 @@ export interface Port {
   country: string;
   /** UN/LOCODE, e.g. "ESBCN". */
   locode: string;
+  /** IANA time zone of the port, e.g. "Europe/Paris". Arrive and depart are in this zone. */
+  tz: string;
 }
 
 export interface Day {

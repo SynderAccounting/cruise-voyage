@@ -18,7 +18,7 @@
   "days": [
     {
       "date": "2027-06-12",
-      "port": { "name": "Barcelona", "country": "ES", "locode": "ESBCN" },
+      "port": { "name": "Barcelona", "country": "ES", "locode": "ESBCN", "tz": "Europe/Madrid" },
       "arrive": null,
       "depart": "17:00",
       "tags": ["embark"],
@@ -33,7 +33,7 @@
     },
     {
       "date": "2027-06-14",
-      "port": { "name": "Marseille", "country": "FR", "locode": "FRMRS" },
+      "port": { "name": "Marseille", "country": "FR", "locode": "FRMRS", "tz": "Europe/Paris" },
       "arrive": "08:00",
       "depart": "18:00",
       "note": "Calanques boat tour 09:30",
@@ -41,7 +41,7 @@
     },
     {
       "date": "2027-06-15",
-      "port": { "name": "Genoa", "country": "IT", "locode": "ITGOA" },
+      "port": { "name": "Genoa", "country": "IT", "locode": "ITGOA", "tz": "Europe/Rome" },
       "arrive": "07:00",
       "depart": "17:00",
       "note": "Old town walk · aquarium",
@@ -49,7 +49,13 @@
     },
     {
       "date": "2027-06-16",
-      "port": { "name": "Civitavecchia", "city": "Rome", "country": "IT", "locode": "ITCVV" },
+      "port": {
+        "name": "Civitavecchia",
+        "city": "Rome",
+        "country": "IT",
+        "locode": "ITCVV",
+        "tz": "Europe/Rome"
+      },
       "arrive": "07:00",
       "depart": "19:00",
       "note": "Colosseum tickets 11:15",
@@ -57,7 +63,7 @@
     },
     {
       "date": "2027-06-17",
-      "port": { "name": "Naples", "country": "IT", "locode": "ITNAP" },
+      "port": { "name": "Naples", "country": "IT", "locode": "ITNAP", "tz": "Europe/Rome" },
       "arrive": "08:00",
       "depart": "18:00",
       "note": "Pompeii by taxi",
@@ -70,7 +76,7 @@
     },
     {
       "date": "2027-06-19",
-      "port": { "name": "Barcelona", "country": "ES", "locode": "ESBCN" },
+      "port": { "name": "Barcelona", "country": "ES", "locode": "ESBCN", "tz": "Europe/Madrid" },
       "arrive": "06:00",
       "depart": null,
       "tags": ["disembark"],
