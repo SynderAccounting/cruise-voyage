@@ -1,7 +1,7 @@
-import { useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import type { CurrencyCode, Expense, IsoDate, Traveller } from "../../types";
 import { isIsoDate } from "../../lib/dates";
-import { parseAmount } from "../../lib/money";
+import { formatAmount, parseAmount } from "../../lib/money";
 
 export type ExpenseDraft = Omit<Expense, "id">;
 
@@ -13,6 +13,10 @@ interface ExpenseFormProps {
   dateRange: [IsoDate, IsoDate];
   onSubmit: (draft: ExpenseDraft) => void;
   onCancel: () => void;
+  /** The expense to edit. Without it the form adds a new one. */
+  initial?: Expense;
+  /** Shown as a Delete button, with a confirmation, when editing. */
+  onDelete?: () => void;
 }
 
 type Field = "what" | "date" | "amount" | "split";
@@ -25,15 +29,38 @@ export function ExpenseForm({
   dateRange,
   onSubmit,
   onCancel,
+  initial,
+  onDelete,
 }: ExpenseFormProps) {
   const id = useId();
-  const [what, setWhat] = useState("");
-  const [date, setDate] = useState<IsoDate>(dateRange[0]);
-  const [amount, setAmount] = useState("");
-  const [currency, setCurrency] = useState<CurrencyCode>(homeCurrency);
-  const [paidBy, setPaidBy] = useState(travellers[0]?.id ?? "");
-  const [split, setSplit] = useState<string[]>(travellers.map((t) => t.id));
+  const editing = initial !== undefined;
+  const [what, setWhat] = useState(initial?.what ?? "");
+  const [date, setDate] = useState<IsoDate>(initial?.date ?? dateRange[0]);
+  const [amount, setAmount] = useState(initial ? formatAmount(initial.amount) : "");
+  const [currency, setCurrency] = useState<CurrencyCode>(initial?.currency ?? homeCurrency);
+  const [paidBy, setPaidBy] = useState(initial?.paidBy ?? travellers[0]?.id ?? "");
+  const [split, setSplit] = useState<string[]>(initial?.split ?? travellers.map((t) => t.id));
   const [errors, setErrors] = useState<Errors>({});
+  const [confirming, setConfirming] = useState(false);
+  const deleteRef = useRef<HTMLButtonElement>(null);
+  const keepRef = useRef<HTMLButtonElement>(null);
+  const askedToDelete = useRef(false);
+
+  useEffect(() => {
+    if (confirming) {
+      askedToDelete.current = true;
+      keepRef.current?.focus();
+    } else if (askedToDelete.current) {
+      askedToDelete.current = false;
+      deleteRef.current?.focus();
+    }
+  }, [confirming]);
+
+  function handleConfirmKey(event: KeyboardEvent) {
+    if (event.key !== "Escape") return;
+    event.preventDefault();
+    setConfirming(false);
+  }
 
   function toggleSplit(travellerId: string) {
     setSplit((prev) =>
@@ -43,6 +70,7 @@ export function ExpenseForm({
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
+    if (confirming) return;
     const cents = parseAmount(amount);
     const found: Errors = {};
     if (!what.trim()) found.what = "Describe the expense.";
@@ -59,6 +87,7 @@ export function ExpenseForm({
       split: travellers.map((t) => t.id).filter((tid) => split.includes(tid)),
       amount: cents,
       currency,
+      ...(initial?.note !== undefined ? { note: initial.note } : {}),
     });
   }
 
@@ -75,7 +104,12 @@ export function ExpenseForm({
     ) : null;
 
   return (
-    <form className="expense-form" onSubmit={handleSubmit} noValidate aria-label="Add expense">
+    <form
+      className="expense-form"
+      onSubmit={handleSubmit}
+      noValidate
+      aria-label={editing ? "Edit expense" : "Add expense"}
+    >
       <div className="field wide">
         <label htmlFor={fieldId("what")}>What</label>
         <input
@@ -154,14 +188,41 @@ export function ExpenseForm({
         </div>
         {errorText("split")}
       </fieldset>
-      <div className="form-actions wide">
-        <button type="submit" className="btn primary">
-          Add expense
-        </button>
-        <button type="button" className="btn" onClick={onCancel}>
-          Cancel
-        </button>
-      </div>
+      {confirming ? (
+        <div
+          className="confirm-delete wide"
+          role="group"
+          aria-labelledby={fieldId("confirm")}
+          onKeyDown={handleConfirmKey}
+        >
+          <p id={fieldId("confirm")}>Delete this expense?</p>
+          <button type="button" className="btn danger-strong" onClick={onDelete}>
+            Yes, delete
+          </button>
+          <button type="button" className="btn" ref={keepRef} onClick={() => setConfirming(false)}>
+            Keep
+          </button>
+        </div>
+      ) : (
+        <div className="form-actions wide">
+          <button type="submit" className="btn primary">
+            {editing ? "Save" : "Add expense"}
+          </button>
+          <button type="button" className="btn" onClick={onCancel}>
+            Cancel
+          </button>
+          {editing && onDelete ? (
+            <button
+              type="button"
+              className="btn danger"
+              ref={deleteRef}
+              onClick={() => setConfirming(true)}
+            >
+              Delete
+            </button>
+          ) : null}
+        </div>
+      )}
     </form>
   );
 }
