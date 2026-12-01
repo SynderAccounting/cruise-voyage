@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Rates, Trip } from "../../types";
 import { formatMoney } from "../../lib/money";
 import type { ExpensesState } from "./useExpenses";
@@ -15,7 +15,27 @@ interface ExpensesProps {
 }
 
 export function Expenses({ trip, rates, state }: ExpensesProps) {
-  const [adding, setAdding] = useState(false);
+  /** "new" while adding, the expense id while editing, null when no form is open. */
+  const [editing, setEditing] = useState<string | null>(null);
+  const addButtonRef = useRef<HTMLButtonElement>(null);
+  const returnFocus = useRef(false);
+  const current =
+    editing !== null && editing !== "new"
+      ? state.expenses.find((e) => e.id === editing)
+      : undefined;
+  const formOpen = editing === "new" || current !== undefined;
+
+  useEffect(() => {
+    if (editing !== null || !returnFocus.current) return;
+    returnFocus.current = false;
+    addButtonRef.current?.focus();
+  }, [editing]);
+
+  function close() {
+    returnFocus.current = true;
+    setEditing(null);
+  }
+
   const first = trip.days[0]?.date ?? "";
   const last = trip.days[trip.days.length - 1]?.date ?? first;
   const foreign = Object.entries(rates.rates).filter(([code]) => code !== rates.base);
@@ -26,23 +46,39 @@ export function Expenses({ trip, rates, state }: ExpensesProps) {
       <div className="card">
         <div className="exp-head">
           <h3>All expenses</h3>
-          {!adding ? (
-            <button type="button" className="btn primary" onClick={() => setAdding(true)}>
+          {!formOpen ? (
+            <button
+              type="button"
+              className="btn primary"
+              ref={addButtonRef}
+              onClick={() => setEditing("new")}
+            >
               + Add expense
             </button>
           ) : null}
         </div>
-        {adding ? (
+        {formOpen ? (
           <ExpenseForm
+            key={editing}
             travellers={trip.travellers}
             currencies={Object.keys(rates.rates)}
             homeCurrency={trip.homeCurrency}
             dateRange={[first, last]}
+            initial={current}
             onSubmit={(draft) => {
-              state.add({ id: newExpenseId(), ...draft });
-              setAdding(false);
+              if (current) state.update({ ...draft, id: current.id });
+              else state.add({ id: newExpenseId(), ...draft });
+              close();
             }}
-            onCancel={() => setAdding(false)}
+            onCancel={close}
+            onDelete={
+              current
+                ? () => {
+                    state.remove(current.id);
+                    close();
+                  }
+                : undefined
+            }
           />
         ) : null}
         <ExpenseTable
@@ -50,6 +86,7 @@ export function Expenses({ trip, rates, state }: ExpensesProps) {
           travellers={trip.travellers}
           rates={rates}
           homeCurrency={trip.homeCurrency}
+          onEdit={setEditing}
         />
       </div>
       <aside className="side">

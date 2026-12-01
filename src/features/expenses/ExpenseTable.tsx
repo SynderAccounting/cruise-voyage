@@ -8,9 +8,17 @@ interface ExpenseTableProps {
   travellers: Traveller[];
   rates: Rates;
   homeCurrency: CurrencyCode;
+  /** Opens the expense for editing. */
+  onEdit: (id: string) => void;
 }
 
-export function ExpenseTable({ expenses, travellers, rates, homeCurrency }: ExpenseTableProps) {
+export function ExpenseTable({
+  expenses,
+  travellers,
+  rates,
+  homeCurrency,
+  onEdit,
+}: ExpenseTableProps) {
   const byDate = [...expenses].sort((a, b) => a.date.localeCompare(b.date));
   const indexOf = (id: string) => travellers.findIndex((t) => t.id === id);
   const nameOf = (id: string) => travellers[indexOf(id)]?.name ?? id;
@@ -32,10 +40,20 @@ export function ExpenseTable({ expenses, travellers, rates, homeCurrency }: Expe
         {byDate.map((e) => {
           const payer = travellers[indexOf(e.paidBy)];
           return (
-            <tr key={e.id}>
+            <tr key={e.id} className="clickable" onClick={() => onEdit(e.id)}>
               <td>{formatShort(e.date)}</td>
               <td>
-                <div>{e.what}</div>
+                <button
+                  type="button"
+                  className="row-edit"
+                  aria-label={`Edit ${e.what}`}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onEdit(e.id);
+                  }}
+                >
+                  {e.what}
+                </button>
                 {e.note ? <div className="sub">{e.note}</div> : null}
               </td>
               <td>

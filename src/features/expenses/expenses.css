@@ -64,8 +64,26 @@
   color: var(--muted);
   margin-left: 4px;
 }
+.expense-table tbody tr.clickable {
+  cursor: pointer;
+}
+.expense-table tbody tr.clickable:hover {
+  background: var(--foam);
+}
+.row-edit {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.row-edit:hover {
+  text-decoration: underline;
+}
 
-/* add form */
+/* add and edit form */
 .expense-form {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -135,6 +153,26 @@
 .form-actions {
   display: flex;
   gap: 8px;
+}
+.expense-form .btn.danger {
+  margin-left: auto;
+  color: var(--bad);
+}
+.expense-form .btn.danger-strong {
+  background: var(--bad);
+  border-color: var(--bad);
+  color: var(--on-strong);
+}
+.confirm-delete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.confirm-delete p {
+  margin: 0 8px 0 0;
+  font-weight: 600;
+  color: var(--ink);
 }
 
 /* balances */
